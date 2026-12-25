@@ -1812,7 +1812,8 @@ function startFeedback() {
       save()
     }
     step.querySelector('.poll-add').addEventListener('click', add)
-    field.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); add() } })
+    // The keyboard's done key adds the entry and puts the keyboard away. Enter while choosing Chinese characters is not it.
+    field.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); add(); field.blur() } })
   }
 
   // --- signature pad --------------------------------------------------------------------------------------------
@@ -1900,6 +1901,32 @@ function startFeedback() {
     flight = requestAnimationFrame(tick)
   }
   const glideToStep = step => glideTo(scrollY + step.getBoundingClientRect().top)
+
+  // --- typing ---------------------------------------------------------------------------------------------------
+  // The keyboard covers the lower half of the screen, and page snapping would not let the field be brought above it (or
+  // would carry the page on to the next question). So while a field has focus, snapping is off and the field is lifted
+  // near the top; when the keyboard is put away the question settles back into place.
+  const isField = element => element?.matches?.('.poll-other input, textarea.poll-text')
+  let settling = 0
+  form.addEventListener('focusin', event => {
+    const field = event.target
+    if (!isField(field)) return
+    clearTimeout(settling)
+    cancelAnimationFrame(flight)
+    document.documentElement.style.scrollSnapType = 'none'
+    scrollTo({top: scrollY + field.getBoundingClientRect().top - innerHeight * .24, behavior: 'smooth'})
+  })
+  form.addEventListener('focusout', event => {
+    const step = event.target.closest('.fb-step')
+    if (!isField(event.target) || !step) return
+    // Waited for, so a tap on 添加 lands before the page moves, and moving between two fields does not jump.
+    clearTimeout(settling)
+    settling = setTimeout(() => {
+      if (isField(document.activeElement)) return
+      document.documentElement.style.scrollSnapType = ''
+      glideToStep(step)
+    }, 300)
+  })
 
   // --- the report image -----------------------------------------------------------------------------------------
   const data = () => {

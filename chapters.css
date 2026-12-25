@@ -1138,3 +1138,9 @@ body:has(.recap.is-locked) .gift-sheet { display: none; }
 .c13.show-author.show-meeting .c13-key { row-gap: 1cqw; margin-top: 2.2cqw; }
 .c13.show-author.show-meeting .c13-stats { margin-top: 1cqw; }
 .c13.show-author.show-meeting .c13-stats > div { padding: 1.2cqw 0; }
+
+/* Under 16px iPhone Safari zooms the page in when a field takes focus. */
+.fb .poll-other input, .fb textarea.poll-text { font-size: max(16px, 4.1cqw); }
+
+/* Under the finished report: the same arrow as on the form cover, to show the song is still to come. */
+.fb-report .fb-onward { margin-top: 6cqw; }
