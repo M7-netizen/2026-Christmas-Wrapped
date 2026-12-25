@@ -1910,42 +1910,6 @@ function startFeedback() {
   }
   const glideToStep = (step, duration) => glideTo(scrollY + step.getBoundingClientRect().top, duration)
 
-  // --- the foot of the report -----------------------------------------------------------------------------------
-  // The report is several screens long, and iPhone Safari does not reliably hold a snap point at the foot of a page that
-  // long. So once a scroll near its end has come to rest, the page is settled by hand: on the report's last screen, or,
-  // if that screen had already been reached and is being left, on the song.
-  let foot = null // unknown until a scroll has been seen, so a refresh on the song is left where it is
-  let quiet = 0
-  let held = false
-  // iPhone Safari draws and snaps down to the very bottom of the screen, well past innerHeight and past 100lvh too (about
-  // 96px past on a current iPhone). Settling against that height keeps this from resting higher than the snap does.
-  const screen = document.createElement('div')
-  Object.assign(screen.style, {position: 'fixed', top: '0', left: '0', width: '0', height: matchMedia('(pointer: coarse) and (max-width: 600px)').matches ? 'calc(100lvh + 96px)' : '100lvh', visibility: 'hidden', pointerEvents: 'none'})
-  document.body.append(screen)
-  function settle() {
-    if (held || report.hidden) return
-    const height = screen.offsetHeight || innerHeight
-    const bottom = section.getBoundingClientRect().bottom
-    if (bottom >= height * 1.35) { foot = 'above'; return }
-    // A flick from higher up that ran past the foot comes back to it, so the foot is never skipped.
-    if (bottom <= 2 && !(foot === 'above' && bottom > -height * .5)) { foot = 'song'; return }
-    if (Math.abs(bottom - height) <= 2) { foot = 'end'; return }
-    const onward = (foot === 'end' && bottom < height * .85) || (foot === 'song' && bottom < height * .15)
-    foot = onward ? 'song' : 'end'
-    glideTo(scrollY + bottom - (onward ? 0 : height), 380)
-  }
-  const rest = () => { clearTimeout(quiet); quiet = setTimeout(settle, 140) }
-  // Page snapping makes a long page feel heavy: a flick loses its momentum. It is switched off while the report fills
-  // the screen, and comes back as soon as either end of the report is left.
-  const free = () => {
-    const reading = !report.hidden && report.getBoundingClientRect().top <= 4 && section.getBoundingClientRect().bottom >= (screen.offsetHeight || innerHeight) - 4
-    document.documentElement.classList.toggle('fb-reading', reading)
-  }
-  addEventListener('scroll', () => { free(); rest() }, {passive: true})
-  addEventListener('place-again', () => requestAnimationFrame(free))
-  addEventListener('touchstart', () => { held = true }, {passive: true})
-  for (const type of ['touchend', 'touchcancel']) addEventListener(type, () => { held = false; rest() }, {passive: true})
-
   // --- typing ---------------------------------------------------------------------------------------------------
   // The keyboard covers the lower half of the screen, and page snapping would not let the field be brought above it (or
   // would carry the page on to the next question). So while a field has focus, snapping is off and the field is lifted
@@ -2164,6 +2128,7 @@ function startFeedback() {
     report.blob = blob
     form.hidden = true
     report.hidden = false
+    report.scrollTop = 0
   }
 
   async function submit() {
@@ -2215,8 +2180,11 @@ function startFeedback() {
     link.click()
   })
 
-  // The report makes the page much taller once it is drawn, so a refresh puts the reader back in place after it.
-  if (state.submitted) showReport().then(() => report.querySelector('.fb-image').decode()).then(() => dispatchEvent(new Event('place-again'))).catch(() => {})
+  // The report scrolls inside its own screen, so a refresh has to remember how far down it she was.
+  let noting = 0
+  report.addEventListener('scroll', () => { noting ||= setTimeout(() => { noting = 0; try { sessionStorage.setItem('report-place', String(report.scrollTop)) } catch {} }, 150) }, {passive: true})
+  // The page only grows the report once it is drawn, so a refresh puts the reader back in place after it.
+  if (state.submitted) showReport().then(() => report.querySelector('.fb-image').decode()).then(() => { try { report.scrollTop = Number(sessionStorage.getItem('report-place')) || 0 } catch {} dispatchEvent(new Event('place-again')) }).catch(() => {})
 }
 
 

@@ -1144,7 +1144,11 @@ body:has(.recap.is-locked) .gift-sheet { display: none; }
 
 /* Under the finished report: the same arrow as on the form cover, to show the song is still to come. */
 .fb-report .fb-onward { margin-top: 6cqw; }
-/* A resting place at the foot of the report, so a flick down it stops there instead of running on to the song. */
-.fb-report .fb-onward { scroll-snap-align: end; scroll-snap-stop: always; scroll-margin-bottom: calc(14cqw + 64px); }
-/* Reading the report scrolls freely; see chapters.js. */
-html.fb-reading { scroll-snap-type: none !important; }
+/* The report is one screen that scrolls by itself. Scrolled as part of the snapping page it felt heavy on an iPhone and
+   would not rest at its foot; on its own it has the system's momentum, stops at its end, and the next swipe turns the page. */
+.fb:has(.fb-report:not([hidden])) { min-height: 0; height: 100lvh; }
+.fb-report { box-sizing: border-box; height: 100lvh; overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.fb-report::-webkit-scrollbar { display: none; }
+/* A phone draws the page on below 100lvh, to the very bottom of the screen: the report has to reach down there too. */
+@media (pointer: coarse) and (max-width: 600px) { .fb:has(.fb-report:not([hidden])), .fb-report { height: calc(100lvh + 62px); } }
+.fb-report { padding-bottom: calc(14cqw + 32px); }
