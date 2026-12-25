@@ -1,6 +1,5 @@
-// TEMPORARY, while the user reviews on the phone: a refresh stays where you were. Set to false before the gift is given,
-// so that a refresh opens on the cover again.
-const KEEP_PLACE = false
+// A refresh stays on the page it was made from (asked for by the user on 2026-12-25).
+const KEEP_PLACE = true
 const placeKey = 'keep-place'
 if (KEEP_PLACE) {
   let waiting = 0
@@ -28,7 +27,13 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
     })
   }, {once: true})
   // The later chapters are laid out after this script runs, so the place is set once more when all is in.
-  if (place) window.addEventListener('load', () => setTimeout(show, 300), {once: true})
+  if (place) {
+    window.addEventListener('load', () => setTimeout(show, 300), {once: true})
+    // Once more when the finished report has been drawn, unless the reader has already taken over.
+    let touched = false
+    window.addEventListener('touchstart', () => { touched = true }, {passive: true, once: true})
+    window.addEventListener('place-again', () => { if (!touched) requestAnimationFrame(show) }, {once: true})
+  }
 }
 
 const recap = document.querySelector('.recap')
