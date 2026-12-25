@@ -1841,6 +1841,8 @@ function startFeedback() {
   }
   let drawing = null
   const spot = event => { const box = pad.getBoundingClientRect(); return [(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.width] }
+  // Some iPhones scroll the page under a signing finger despite touch-action: none, so the gesture is also cancelled here.
+  for (const type of ['touchstart', 'touchmove']) pad.addEventListener(type, event => event.preventDefault(), {passive: false})
   pad.addEventListener('pointerdown', event => {
     pad.setPointerCapture(event.pointerId)
     drawing = [spot(event)]
