@@ -1,0 +1,750 @@
+:root {
+  color-scheme: light;
+  --forest: #0b3c2e;
+  --deep: #082b22;
+  --cream: #faecd8;
+  --orange: #ff6931;
+  --gold: #ffc53b;
+  --pink: #ffa298;
+  --mint: #84ba9e;
+  --ink: #102f24;
+  --system: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-family: var(--system);
+  background: var(--deep);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body, h1, h2, h3, h4, p, ol { margin: 0; }
+
+.recap {
+  position: relative;
+  isolation: isolate;
+  max-width: 660px;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.story-thread {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cover {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  color: var(--cream);
+  background: var(--forest);
+}
+
+.cover::before {
+  position: absolute;
+  top: -32cqw;
+  right: -21cqw;
+  width: 65cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--orange);
+  content: "";
+  pointer-events: none;
+}
+
+.cover-heading {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 4cqw;
+  /* Clear the Dynamic Island when the page runs edge to edge (viewport-fit=cover / home-screen). */
+  padding: calc(clamp(32px, 10cqw, 62px) + env(safe-area-inset-top, 0px)) 9cqw 0;
+}
+
+.cover h1 {
+  font-size: clamp(23px, 6.6cqw, 44px);
+  font-weight: 700;
+}
+
+.cover-year {
+  font-size: 34cqw;
+  line-height: .86;
+  letter-spacing: -.075em;
+  font-weight: 900;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.cover-copy {
+  max-width: 22em;
+  padding-right: 4cqw;
+  font-size: clamp(15px, 4.1cqw, 24px);
+  line-height: 1.63;
+}
+
+.cover-tree {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: 59cqw;
+}
+
+.cover--dog-tree {
+  --cover-dog-width: min(180cqw, 101svh, 930px);
+}
+:is(.cover--dog-tree, .cover--duo) .cover-heading {
+  gap: clamp(10px, 3cqw, 18px);
+  padding-top: clamp(28px, 8cqw, 48px);
+}
+:is(.cover--dog-tree, .cover--duo) .cover-year { font-size: min(34cqw, 23svh); }
+.cover--dog-tree .cover-tree {
+  margin-top: min(4cqw, 22px);
+  min-height: max(calc(var(--cover-dog-width) * .26 + 110px), min(82cqw, 42svh));
+}
+.cover-dog-tree {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 2cqw;
+  width: min(145cqw, 840px);
+  aspect-ratio: 3 / 2;
+  transform: translateX(-50%);
+}
+.cover--dog-tree .cover-dog-tree {
+  --dog-tree-image: url('media/cover-dog-tree.png');
+  display: grid;
+  grid-template-rows: calc(var(--cover-dog-width) * .26) minmax(0, 1fr);
+  inset-block: 0;
+  width: var(--cover-dog-width);
+  aspect-ratio: auto;
+}
+.cover-dog-head {
+  position: relative;
+  --eye-window: 45% 37%, 54.5% 37%, 54.5% 56.5%, 45% 56.5%, 45% 37%;
+}
+.cover-dog-head::before, .cover-dog-head::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.cover-dog-head::before, .cover-dog-head::after, .cover-dog-cape {
+  background: var(--cream);
+  mask: var(--dog-tree-image) center top / 100% auto no-repeat;
+}
+.cover-dog-head::before {
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--eye-window));
+}
+.cover-dog-head::after {
+  clip-path: polygon(var(--eye-window));
+  transform: translateY(-3%);
+}
+.cover-dog-cape {
+  /* Join the head at 39% of the artwork and crop before the scalloped hem. */
+  mask-size: 100% 259.74%;
+  mask-position: center 63.415%;
+}
+.greeting-dog-art .cover-dog-tree::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--cream);
+  mask: var(--dog-tree-image) center / contain no-repeat;
+}
+.cover-dog-face { position: absolute; inset: 0; width: 100%; height: auto; clip-path: inset(0 0 68.1% 0); }
+.cover--duo {
+  /* Extend the background behind mobile browser controls without shifting the layout. */
+  --cover-bottom-room: 12px;
+  --cover-toolbar-height: max(0px, 100lvh - 100svh);
+  --cover-bottom-extension: calc(var(--cover-toolbar-height) + max(var(--cover-bottom-room), env(safe-area-inset-bottom, 0px)));
+  min-height: calc(100svh + var(--cover-bottom-extension));
+  padding-bottom: var(--cover-bottom-extension);
+}
+@media (max-width: 660px) and (hover: none) and (pointer: coarse) {
+  /* Cover the area below Safari's floating toolbar beyond the layout viewport. */
+  .cover--duo { --cover-bottom-room: 64px; }
+}
+.cover-tree--duo {
+  margin-top: min(4cqw, 22px);
+  min-height: clamp(270px, 44svh, 400px);
+}
+.cover-duo-art {
+  position: absolute;
+  z-index: 2;
+  top: 40%;
+  left: 50%;
+  width: min(101cqw, 48svh, 515px);
+  aspect-ratio: 2 / 3;
+  transform: translate(-50%, -50%);
+}
+.cover-duo-art::before, .cover-duo-art::after, .cover-duo-mouth {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--cream);
+}
+.cover-duo-art::before {
+  mask: url('media/cover-duo-lights.png') center / contain no-repeat;
+  /* Leave openings for the earlier cat eyes and the dog's updated mouth. */
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    22.25% 37.5%, 31.25% 37.5%, 31.25% 42.19%, 22.25% 42.19%, 22.25% 37.5%,
+    32.81% 35.03%, 38.48% 35.03%, 38.48% 39.58%, 32.81% 39.58%, 32.81% 35.03%,
+    22.25% 37.5%, 0 0,
+    68.85% 50.65%, 73.65% 50.65%, 73.65% 53.7%, 68.85% 53.7%, 68.85% 50.65%, 0 0);
+}
+.cover-duo-art::after {
+  mask: url('media/cover-duo-character-ink.png') center / contain no-repeat;
+  clip-path: polygon(evenodd,
+    22.25% 36.2%, 31.25% 36.2%, 31.25% 40.89%, 22.25% 40.89%, 22.25% 36.2%,
+    32.81% 33.73%, 38.48% 33.73%, 38.48% 38.28%, 32.81% 38.28%, 32.81% 33.73%,
+    22.25% 36.2%);
+  transform: translateY(1.3%);
+}
+.cover-duo-mouth {
+  mask: url('media/cover-duo-dog-teeth.png') center / contain no-repeat;
+  clip-path: inset(50.32% 26.35% 46.63% 68.85%);
+  transform: translateY(.33%);
+}
+/* The real lights stay on the tree while the line art loads; only the art waits, then slowly fades in. */
+.recap.is-cover-loading .cover-duo-art { opacity: 0; }
+@media (scripting: none) {
+  .recap.is-cover-loading .cover-duo-art { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The cover lines drift up one after another: small travel, long ease-out, a touch of focus. */
+  .cover--duo .cover-heading > * { animation: cover-line-rise 1.3s cubic-bezier(.16,1,.3,1) backwards; }
+  .cover--duo .cover-heading > :nth-child(1) { animation-delay: .15s; }
+  .cover--duo .cover-heading > :nth-child(2) { animation-delay: .37s; }
+  .cover--duo .cover-heading > :nth-child(3) { animation-delay: .59s; }
+  .cover--duo .cover-heading > :nth-child(4) { animation-delay: .81s; }
+  @keyframes cover-line-rise {
+    from { opacity: 0; transform: translateY(10px); }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Animate only the reveal; hiding for the loading state is instant. */
+  .recap:not(.is-cover-loading) .cover-duo-art { transition: opacity .6s cubic-bezier(.4,0,.2,1); }
+}
+.tree-star {
+  position: absolute;
+  z-index: 2;
+  top: 12%;
+  left: 56%;
+  width: 11cqw;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(9deg);
+  background: var(--gold);
+  clip-path: polygon(50% 0, 61% 35%, 100% 35%, 68% 58%, 80% 97%, 50% 74%, 17% 97%, 30% 58%, 0 35%, 38% 35%);
+}
+
+.cover-footer {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 0 0 6cqw;
+  color: var(--ink);
+}
+:is(.cover--dog-tree, .cover--duo) .cover-footer {
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
+  padding: 0;
+  pointer-events: none;
+}
+.cover--duo .cover-footer { bottom: var(--cover-bottom-extension); }
+:is(.cover--dog-tree, .cover--duo) .cover-footer::before { display: none; }
+:is(.cover--dog-tree, .cover--duo) .cover-footer .continue {
+  color: var(--cream);
+  pointer-events: auto;
+}
+:is(.cover--dog-tree, .cover--duo) .cover-footer .continue:focus-visible { outline-color: var(--cream); }
+
+.cover-footer::before {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  height: 100%;
+  background: var(--cream);
+  border-radius: 100% 100% 0 0 / 48% 30% 0 0;
+  content: "";
+}
+
+.characters {
+  position: relative;
+  z-index: 2;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+}
+
+.characters--unexpected {
+  mix-blend-mode: multiply;
+  filter: grayscale(1) contrast(1.22);
+}
+
+.characters img {
+  position: absolute;
+  top: 43%;
+  left: 50%;
+  width: 145%;
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+
+.characters--cover {
+  aspect-ratio: 1;
+  margin-top: 1cqw;
+  width: min(40cqw, 232px);
+}
+.characters--cover img { top: 47%; left: 53%; width: 165%; }
+
+.cover-greeting {
+  position: relative;
+  z-index: 2;
+  padding-inline: 3cqw;
+  font-size: min(10.9cqw, 72px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -.04em;
+  text-align: center;
+}
+
+.cover-greeting[lang="en"] {
+  font-size: min(11.35cqw, 75px);
+  line-height: 1;
+  letter-spacing: -.05em;
+  word-spacing: .04em;
+}
+:is(.cover--dog-tree, .cover--duo) .cover-heading .cover-greeting {
+  padding: 0;
+  font-size: min(9.8cqw, 63px);
+  text-align: left;
+}
+
+.continue {
+  z-index: 2;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  color: var(--ink);
+  border-radius: 50%;
+}
+
+.continue span {
+  width: 12px;
+  height: 12px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-3px) rotate(45deg);
+}
+
+.continue:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.cover--greeting-preview .cover-footer { padding-top: 0; }
+.cover--greeting-preview .cover-footer::before { display: none; }
+.cover--greeting-preview .continue { color: var(--cream); }
+.cover--greeting-preview .continue:focus-visible { outline-color: var(--cream); }
+
+.cover-letter-art { min-height: min(62cqw, 390px); }
+.cover-letter {
+  position: absolute;
+  z-index: 2;
+  top: 53%;
+  left: 49%;
+  width: min(140cqw, 770px);
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+
+.greeting-preview {
+  position: relative;
+  display: grid;
+  min-height: 100svh;
+  align-items: center;
+  justify-items: center;
+  padding: 16cqw 12cqw;
+  color: var(--ink);
+  background: var(--cream);
+}
+
+.greeting-preview-copy {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: .13em;
+  text-align: center;
+  font-size: min(14.5cqw, 96px);
+  line-height: 1.11;
+  font-weight: 900;
+  letter-spacing: -.06em;
+}
+.greeting-preview-copy span:first-child:not(:only-child) { font-size: .66em; font-weight: 720; }
+.greeting-preview .continue { position: absolute; left: 50%; bottom: 5cqw; transform: translateX(-50%); }
+
+.greeting-preview--tree {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: min(4cqw, 25px);
+  overflow: hidden;
+  padding: min(7svh, 64px) 4cqw min(6cqw, 25px);
+  color: var(--cream);
+  background: var(--forest);
+}
+.greeting-preview--tree .greeting-preview-copy { font-size: min(21cqw, 126px); }
+.greeting-preview--tree .greeting-preview-copy span:first-child:not(:only-child) { font-size: .70em; font-weight: 830; }
+.greeting-preview .greeting-preview-copy[lang="en"] {
+  font-size: min(10cqw, 66px);
+  letter-spacing: -.05em;
+}
+.greeting-preview--tree .continue { position: relative; left: auto; bottom: auto; transform: none; color: var(--cream); }
+.greeting-preview--tree .continue:focus-visible { outline-color: var(--cream); }
+.greeting-dog-art { position: relative; width: 100%; min-height: min(95cqw, 467px); }
+.greeting-dog-art .cover-dog-tree {
+  --dog-tree-image: url('media/cover-dog-tree-white-face.png');
+  bottom: 0;
+  width: min(130cqw, 670px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .greeting-preview.is-waiting .greeting-preview-copy span {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  .greeting-preview.has-arrived .greeting-preview-copy span {
+    animation: greeting-arrival .42s cubic-bezier(.2,.7,.3,1) backwards;
+  }
+  .greeting-preview.has-arrived .greeting-preview-copy span + span { animation-delay: .10s; }
+
+  @keyframes greeting-arrival {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+.travel {
+  position: relative;
+  overflow: hidden;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.travel::after {
+  position: absolute;
+  right: -19%;
+  bottom: -27cqw;
+  width: 98%;
+  height: 42cqw;
+  border-radius: 50%;
+  transform: rotate(-14deg);
+  background: var(--gold);
+  content: "";
+}
+
+.travel-content { padding: 16cqw 9cqw 25cqw; }
+
+.travel h2,
+.trips-heading h2 {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(30px, 8.6cqw, 59px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.04em;
+}
+
+.travel-primary,
+.travel-secondary {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  gap: 2cqw;
+  width: fit-content;
+  font-size: clamp(17px, 5.2cqw, 31px);
+  font-weight: 700;
+}
+
+.travel-primary { margin-top: 7cqw; }
+.travel-primary strong { font-size: 36cqw; line-height: .86; }
+.travel-primary span { border-bottom: .16em solid var(--orange); }
+.travel-secondary { margin-top: 3cqw; }
+.travel-secondary strong { font-size: 18cqw; line-height: 1; letter-spacing: -.07em; }
+.characters--travel { margin: 6cqw 0 0 13cqw; width: 49cqw; }
+.characters--travel img,
+.characters--unexpected img { top: 44%; left: 54.5%; width: 128%; }
+
+.jb-page {
+  position: relative;
+  margin-top: -1px; /* overlap the travel page so no hairline shows at the seam */
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 16cqw 18cqw 16cqw 9cqw;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+/* The rest of the travel page's ellipse: same size and tilt, carried over the seam. */
+.jb-page::before {
+  position: absolute;
+  top: calc(1px - 15cqw);
+  right: -19%;
+  width: 98%;
+  height: 42cqw;
+  border-radius: 50%;
+  transform: rotate(-14deg);
+  background: var(--gold);
+  content: "";
+}
+
+.jb-page > * { position: relative; z-index: 2; }
+.jb-page h2 { font-size: clamp(28px, 7.6cqw, 52px); font-weight: 800; line-height: 1.3; letter-spacing: -.04em; }
+.jb-page p { font-size: clamp(17px, 5.2cqw, 31px); font-weight: 400; line-height: 1.5; }
+.jb-page strong { font-weight: 800; letter-spacing: -.05em; }
+.jb-days { margin-top: 14cqw; }
+.jb-days strong { display: block; font-size: 42cqw; line-height: 1; color: var(--orange); }
+.jb-pace { margin-top: 12cqw; }
+.jb-pace strong { padding: 0 .12em; font-size: 14cqw; line-height: 1; }
+
+.counting-note {
+  position: relative;
+  z-index: 2;
+  max-width: 25em;
+  width: 70%;
+  margin-top: 4cqw;
+  font-size: clamp(13px, 3.5cqw, 18px);
+  line-height: 1.65;
+}
+
+.trip-section { background: var(--forest); color: var(--cream); padding: 12cqw 9cqw 36cqw; }
+
+.trips-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3cqw;
+  padding-left: 9cqw;
+}
+
+.characters--trips { width: 32cqw; flex: none; }
+
+.trip-stage { display: grid; margin: 4cqw -9cqw -4cqw; }
+.trips { grid-area: 1 / 1; margin: 0; padding: 0; list-style: none; }
+.trip, .trip-start { position: relative; min-height: 100vh; min-height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; }
+/* One page per swipe, with the browser's own easing. A page taller than the screen scrolls freely inside first. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-snap-type: y mandatory; }
+  .travel, .chapter { min-height: 100vh; min-height: 100svh; }
+  .cover, .travel, .jb-page, .chapter, .fb-step { scroll-snap-align: start; }
+  .travel, .jb-page, .chapter, .fb-step { scroll-snap-stop: always; }
+}
+/* Zero-height stops just before and after the stage, so snapping always has a way out. */
+.trip-snap { display: block; height: 0; scroll-snap-align: start; }
+/* No stop after the map: it would rest half way, with the map still filling the top of the next page. */
+.trip-stage + .trip-snap { scroll-snap-align: none; }
+.trip h3 { margin: 0; padding: 4cqw 9cqw; font-size: 6cqw; }
+.trip-map {
+  grid-area: 1 / 1;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2cqw;
+  height: 100vh;
+  height: 100svh;
+  margin: 0;
+  padding: 3cqw 0 5cqw;
+  pointer-events: none;
+}
+.trip-map svg { display: block; width: 100%; height: auto; max-height: 56vh; max-height: 56svh; overflow: visible; }
+.trip-map .trips-heading { margin: 0 9cqw 2cqw 16cqw; }
+.trip-map .trips-heading { padding-left: 0; }
+.trip-map .trips-heading h2 { font-size: 8.4cqw; white-space: nowrap; }
+.trip-map .trips-heading .characters { width: 34cqw; margin: -4cqw 0 -4cqw; }
+.recap:not(.js-ready) .trip-stage { display: block; }
+.recap:not(.js-ready) .trip-map, .recap:not(.js-ready) .trip-start { display: none; }
+/* Only home is on the map at first; every other stop and its road appear as the page scrolls to it. */
+.js-ready .route-plan, .js-ready .pin-ghost { display: none; }
+.js-ready .trip h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.land-shape { fill: #17503f; stroke: #2f7d65; stroke-width: 1.1; stroke-linejoin: round; }
+.land-dots { fill: url(#trip-dots); stroke: none; }
+#trip-dots circle { fill: rgb(250 236 216 / 16%); }
+.sea-label { fill: rgb(250 236 216 / 22%); font-size: 12px; letter-spacing: .5em; font-weight: 400; }
+.route { fill: none; stroke-linecap: round; }
+.route-plan { stroke: rgb(250 236 216 / 32%); stroke-width: 2; stroke-dasharray: 1 7; }
+.route-solid { stroke: var(--cream); stroke-width: 5.2; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 35%)); }
+.pin-name, .pin-month { paint-order: stroke; stroke: var(--forest); stroke-width: 5px; stroke-linejoin: round; font-weight: 900; }
+.pin-name { fill: var(--cream); font-size: 19px; }
+.pin-month { fill: var(--trip-color); font-size: 15px; }
+.pin-from { fill: var(--gold); font-size: 13px; }
+.pin-ghost ellipse { fill: none; stroke: rgb(250 236 216 / 55%); stroke-width: 1.6; stroke-dasharray: 2 3; }
+.pin-ghost text { fill: rgb(250 236 216 / 50%); font-size: 13px; font-weight: 400; paint-order: stroke; stroke: var(--forest); stroke-width: 3px; }
+.pin-ring { fill: none; stroke: var(--trip-color); stroke-width: 3.2; }
+.pin-pulse { fill: none; stroke: var(--trip-color); stroke-width: 2; opacity: 0; }
+.pin-base { fill: var(--trip-color); stroke: var(--forest); stroke-width: 1.6; }
+.pin-stem { fill: #e8dcc6; stroke: var(--forest); stroke-width: 1.2; }
+.pin-head { fill: var(--trip-color); stroke: var(--forest); stroke-width: 1.8; }
+.pin-shine { fill: rgb(255 255 255 / 55%); }
+.doodle { filter: url(#trip-ink); }
+.js-ready .pin-art { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.5); transition: transform .5s .1s cubic-bezier(.3, 1.6, .5, 1); }
+.js-ready .is-seen .pin.is-on .pin-art { transform: none; }
+.pin-house { fill: var(--trip-color); stroke: var(--forest); stroke-width: 1.6; stroke-linejoin: round; }
+.pin-door { fill: var(--forest); }
+.scribble { fill: none; stroke: var(--gold); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .95; }
+.scribble--end { stroke: var(--pink); }
+.plane { fill: var(--cream); stroke: var(--forest); stroke-width: 1.4; stroke-linejoin: round; }
+.js-ready .pin-live { opacity: 0; transition: opacity .25s; }
+.js-ready .pin.is-on .pin-ghost { opacity: 0; }
+.pin-ghost { transition: opacity .2s; }
+.js-ready .pin-body { transform-box: fill-box; transform-origin: 50% 100%; transform: translateY(-26px) scale(.4); transition: transform .5s cubic-bezier(.3, 1.6, .5, 1); }
+.js-ready .pin-ring { transform-box: fill-box; transform-origin: 50% 50%; transform: scale(.2); transition: transform .5s cubic-bezier(.3, 1.6, .5, 1); }
+.js-ready .is-seen .pin.is-on .pin-live { opacity: 1; }
+.js-ready .is-seen .pin.is-on .pin-body, .js-ready .is-seen .pin.is-on .pin-ring { transform: none; }
+.js-ready .pin.is-active .pin-pulse { animation: pin-pulse 1.8s ease-out infinite; }
+.js-ready .plane { opacity: 0; transition: opacity .3s; }
+.js-ready .is-seen .plane { opacity: 1; }
+@keyframes pin-pulse { 0% { opacity: .95; transform: scale(1); } 100% { opacity: 0; transform: scale(4); } }
+.js-ready .pin.is-active .pin-art { animation: pin-bob 1.6s ease-in-out infinite; }
+@keyframes pin-bob { 50% { translate: 0 -4px; } }
+.pin-pulse { transform-box: fill-box; transform-origin: 50% 50%; }
+@media (prefers-reduced-motion: reduce) {
+  .js-ready .pin-body, .js-ready .pin-ring { transition: none; }
+  .js-ready .pin.is-active .pin-art { animation: none; }
+}
+
+.trip-board { display: grid; gap: 2.2cqw; padding: 0 9cqw 0 16cqw; }
+.trip-board[data-color="orange"], .trip--orange { --trip-color: #ff9e74; }
+.trip-board[data-color="gold"] { --trip-color: var(--gold); }
+.trip-board[data-color="pink"] { --trip-color: var(--pink); }
+.trip-board[data-color="mint"] { --trip-color: var(--mint); }
+
+/* Split-flap board: a month and a place, one tile per character. */
+.flap { display: flex; gap: .7cqw; }
+.flap-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+  border-radius: 1.3cqw;
+  background: #082b22;
+  box-shadow: inset 0 0 0 1px rgb(250 236 216 / 10%);
+}
+.flap-tile::after { position: absolute; inset: 50% 0 auto; height: 1px; background: rgb(0 0 0 / 30%); content: ""; }
+.flap--month .flap-tile { width: 9.6cqw; height: 13cqw; color: var(--trip-color); font-size: 8.2cqw; }
+.flap--place .flap-tile { width: 7.6cqw; height: 10cqw; color: var(--cream); font-size: 5.8cqw; }
+.flap-tile.is-flipping { animation: flap-turn .22s ease-in; }
+@keyframes flap-turn { 0% { transform: rotateX(0); } 50% { transform: rotateX(-84deg); } 100% { transform: rotateX(0); } }
+@media (prefers-reduced-motion: reduce) { .flap-tile.is-flipping { animation: none; } }
+
+.trip--orange { --trip-color: #ff9e74; }
+.trip--gold { --trip-color: var(--gold); }
+.trip--pink { --trip-color: var(--pink); }
+.trip--mint { --trip-color: var(--mint); }
+
+.unexpected {
+  position: relative;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--cream);
+}
+
+.unexpected-intro { position: relative; padding: 13cqw 9cqw 7cqw; }
+.unexpected-intro::before {
+  position: absolute;
+  top: 6cqw;
+  right: -18cqw;
+  width: 57cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--pink);
+  content: "";
+}
+
+.unexpected h2,
+.unexpected-lead { position: relative; z-index: 2; }
+.unexpected h2 {
+  font-size: clamp(35px, 11cqw, 73px);
+  font-weight: 850;
+  line-height: 1.07;
+  letter-spacing: -.05em;
+  scroll-margin-top: 16px;
+}
+.unexpected-lead {
+  width: fit-content;
+  margin-top: 8cqw;
+  font-size: clamp(22px, 6.45cqw, 42px);
+  font-weight: 750;
+  line-height: 1.3;
+}
+.characters--unexpected { width: 49cqw; margin-top: 5cqw; }
+
+/* Bottom padding also clears the home indicator on the last chapter. */
+.unexpected-stories { list-style: none; padding: 0 17cqw calc(15cqw + env(safe-area-inset-bottom, 0px)) 9cqw; }
+.unexpected-stories li { position: relative; z-index: 2; padding: 5cqw 0; border-top: 1px solid rgb(16 47 36 / 24%); }
+.unexpected-stories h3 { font-size: clamp(19px, 5.3cqw, 34px); font-weight: 780; line-height: 1.2; }
+.unexpected-stories p { margin-top: .55em; font-size: clamp(15px, 3.8cqw, 21px); line-height: 1.65; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .cover--duo + .travel :is(h2, .travel-primary) {
+    transform: translateY(var(--travel-entry-offset, 0px));
+  }
+}
+
+/* The arrow on the cover moves focus here for screen readers; the heading is not a control, so no ring. */
+#year-in-travel:focus { outline: none; }
+
+/* Each page is as tall as the screen with Safari's toolbar folded away, so the next page never peeks in below. */
+html .travel, html .jb-page, html .chapter, html .trip, html .trip-start, html .fb-step { min-height: 100vh; min-height: 100lvh; }
+html .trip-map { height: 100lvh; }
+/* iPhone Safari draws the page under its floating toolbar, about 60px past what 100lvh reports.
+   The page is made that much taller; the negative scroll margin keeps its stopping place unchanged. */
+@media (pointer: coarse) and (max-width: 600px) {
+  html .travel, html .jb-page, html .chapter, html .trip, html .trip-start, html .fb-step { min-height: calc(100lvh + 64px); scroll-margin-bottom: -64px; }
+  html .trip-map { height: calc(100lvh + 64px); }
+}
+/* Buttons pinned to a page's foot sit above the toolbar area. */
+@media (pointer: coarse) and (max-width: 600px) {
+  html .recap .replay, html .replay { bottom: calc(5cqw + 64px); }
+}
+/* Positioned like its neighbours, so the colour carried over the status bar is not painted under the page above. */
+.recap .trip-section { position: relative; }
+/* The form's button stays above the toolbar area on the taller phone pages. */
+@media (pointer: coarse) and (max-width: 600px) {
+  html .fb-step:not(.fb-cover) { padding-bottom: calc(11cqw + 64px); }
+}
+@media (pointer: coarse) and (max-width: 600px) {
+  html .fb-step.fb-cover { padding-bottom: calc(12cqw + 64px); }
+}
+/* On a phone there is nothing above the cover, so Safari paints the status bar strip with the page background. */
+@media (pointer: coarse) and (max-width: 600px) {
+  html, html body { background-color: var(--forest, #0b3c2e); }
+}
+/* The map, title and board sit in the middle of what the phone actually shows, above its toolbar. */
+@media (pointer: coarse) and (max-width: 600px) { html .trip-map { padding-bottom: calc(5cqw + 124px); } }
+/* The two travellers with their suitcases are the picture of this page, so they are drawn large. */
+.travel .characters--travel { width: 68cqw; margin: 7cqw 0 2cqw 4cqw; }
+.jb-page .jb-pace { white-space: nowrap; font-size: 4.4cqw; }
+
+/* 东奔西跑: title matches the 出门在外 page that follows, and the small print reads like other body text (2026-12-25). */
+.travel h2 { font-size: clamp(36px, 11cqw, 64px); }
+.travel .counting-note { font-size: clamp(14px, 4cqw, 20px); }
+
+/* 东奔西跑: the block sits in the middle of what shows above Safari's toolbar, not under a fixed top margin. */
+.travel .travel-content { display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: 100vh; min-height: 100svh; padding-top: 40px; padding-bottom: 24px; }
+
+/* No double-tap zoom anywhere (an accidental one leaves the page enlarged). Pinch zoom still works.
+   :where() has no weight, so elements with their own touch-action keep it. */
+:where(html, html *) { touch-action: manipulation; }
