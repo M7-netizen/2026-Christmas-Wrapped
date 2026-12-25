@@ -2138,6 +2138,7 @@ function startFeedback() {
     report.querySelector('.fb-sent').textContent = ''
     await showReport()
     glideTo(scrollY + report.getBoundingClientRect().top)
+    hold()
     // Hand the answers to the server when this site has one; without it the image is the way to send them.
     const sent = report.querySelector('.fb-sent')
     try {
@@ -2159,6 +2160,7 @@ function startFeedback() {
     state.submitted = false
     save()
     report.hidden = true
+    document.documentElement.classList.remove('fb-holding')
     form.hidden = false
     drawPad()
     glideToStep(steps[0])
@@ -2179,6 +2181,25 @@ function startFeedback() {
     link.download = name
     link.click()
   })
+
+  // Until the report has been read to its foot, the pages after it are put away: a hard swipe then has nowhere to go
+  // but down the report. They come back once the foot has come to rest, and the next swipe turns to the song.
+  let opening = 0
+  let fingerDown = false
+  const atFoot = () => report.scrollTop + report.clientHeight >= report.scrollHeight - 4
+  const hold = () => {
+    const root = document.documentElement
+    clearTimeout(opening)
+    if (report.hidden) { root.classList.remove('fb-holding'); return }
+    // Once she is past the report, nothing under her is taken away.
+    if (section.getBoundingClientRect().bottom < innerHeight * .9) return
+    if (!atFoot()) { root.classList.add('fb-holding'); return }
+    if (root.classList.contains('fb-holding')) opening = setTimeout(() => { if (!fingerDown && atFoot()) root.classList.remove('fb-holding') }, 250)
+  }
+  report.addEventListener('scroll', hold, {passive: true})
+  report.addEventListener('touchstart', () => { fingerDown = true; clearTimeout(opening) }, {passive: true})
+  for (const type of ['touchend', 'touchcancel']) report.addEventListener(type, () => { fingerDown = false; hold() }, {passive: true})
+  addEventListener('place-again', hold)
 
   // The report scrolls inside its own screen, so a refresh has to remember how far down it she was.
   let noting = 0

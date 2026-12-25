@@ -1152,3 +1152,5 @@ body:has(.recap.is-locked) .gift-sheet { display: none; }
 /* A phone draws the page on below 100lvh, to the very bottom of the screen: the report has to reach down there too. */
 @media (pointer: coarse) and (max-width: 600px) { .fb:has(.fb-report:not([hidden])), .fb-report { height: calc(100lvh + 62px); } }
 .fb-report { padding-bottom: calc(14cqw + 32px); }
+/* The report has not been read to its foot yet: see chapters.js. */
+html.fb-holding #feedback ~ * { display: none !important; }
