@@ -1146,3 +1146,5 @@ body:has(.recap.is-locked) .gift-sheet { display: none; }
 .fb-report .fb-onward { margin-top: 6cqw; }
 /* A resting place at the foot of the report, so a flick down it stops there instead of running on to the song. */
 .fb-report .fb-onward { scroll-snap-align: end; scroll-snap-stop: always; scroll-margin-bottom: calc(14cqw + 64px); }
+/* Reading the report scrolls freely; see chapters.js. */
+html.fb-reading { scroll-snap-type: none !important; }
