@@ -1841,8 +1841,15 @@ function startFeedback() {
   }
   let drawing = null
   const spot = event => { const box = pad.getBoundingClientRect(); return [(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.width] }
-  // Some iPhones scroll the page under a signing finger despite touch-action: none, so the gesture is also cancelled here.
-  for (const type of ['touchstart', 'touchmove']) pad.addEventListener(type, event => event.preventDefault(), {passive: false})
+  // A stroke often begins just outside the box, and some iPhones scroll under it despite touch-action: none. So from a
+  // little above the box to the bottom of this screen a finger never scrolls; the title area above still does.
+  const signStep = pad.closest('.fb-step')
+  let holds = false
+  signStep.addEventListener('touchstart', event => {
+    holds = Boolean(drawing) || event.touches[0].clientY > pad.getBoundingClientRect().top - 40
+    if (event.target === pad) event.preventDefault()
+  }, {passive: false})
+  signStep.addEventListener('touchmove', event => { if (holds || drawing) event.preventDefault() }, {passive: false})
   pad.addEventListener('pointerdown', event => {
     pad.setPointerCapture(event.pointerId)
     drawing = [spot(event)]
