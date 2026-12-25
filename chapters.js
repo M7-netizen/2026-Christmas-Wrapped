@@ -38,6 +38,8 @@ function startLines() {
     gradient: svg.querySelector('linearGradient'),
     paths: [...svg.querySelectorAll('.chapter-line-path')].map(path => ({path, source: path.getAttribute('d')}))
   }))
+  // A multi-part line shares 1.8 s between its parts, unless it states how long each one takes.
+  const timesOf = line => line.svg.dataset.times?.split(' ').map(Number) ?? line.paths.map(() => 1.8 / line.paths.length)
   const scale = (source, width, height) => {
     let axis = 0
     return source.replace(/-?\d*\.?\d+/g, number => String(Number(number) * (axis++ % 2 ? height : width) / 100))
@@ -126,8 +128,10 @@ function startLines() {
         item.path.setAttribute('d', d)
         item.path.style.strokeWidth = stroke
         if (line.paths.length > 1) {
-          item.path.style.transitionDuration = `${1.8 / line.paths.length}s`
+          item.path.style.transitionDuration = `${timesOf(line)[index]}s`
           item.path.style.transitionTimingFunction = index ? 'cubic-bezier(.2, .6, .3, 1)' : 'cubic-bezier(.6, 0, .8, .6)'
+          // A timed line (the ribbon) keeps an even pace into its knot and through the bow.
+          if (line.svg.dataset.times && index < 2) item.path.style.transitionTimingFunction = index ? 'cubic-bezier(.35, .25, .55, 1)' : 'cubic-bezier(.45, 0, .7, .7)'
         }
         const length = item.path.getTotalLength()
         item.path.style.strokeDasharray = `${length} ${length + 4}`
@@ -167,9 +171,10 @@ function startLines() {
       if (tall(line)) jump(line, () => 0)
       else if (entry.boundingClientRect.top < 0) jump(line, length => -(length + 2))
       const upward = entry.boundingClientRect.top < 0 && !tall(line)
+      const times = timesOf(line)
       line.paths.forEach(({path}, index) => {
-        const turn = upward ? line.paths.length - 1 - index : index
-        path.style.transitionDelay = `${turn * 1.8 / line.paths.length}s`
+        const before = upward ? times.slice(index + 1) : times.slice(0, index)
+        path.style.transitionDelay = `${before.reduce((sum, time) => sum + time, 0)}s`
       })
       line.svg.classList.add('is-drawn')
       layout()
@@ -1811,7 +1816,10 @@ function startFeedback() {
       field.value = ''
       save()
     }
-    step.querySelector('.poll-add').addEventListener('click', add)
+    const button = step.querySelector('.poll-add')
+    // The field keeps the keyboard until the tap on 添加 has landed, so the page never moves from under the finger.
+    button.addEventListener('mousedown', event => event.preventDefault())
+    button.addEventListener('click', () => { add(); field.blur() })
     // The keyboard's done key adds the entry and puts the keyboard away. Enter while choosing Chinese characters is not it.
     field.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); add(); field.blur() } })
   }
@@ -1880,12 +1888,12 @@ function startFeedback() {
 
   // Down to the next question: quick off the mark, then easing to a stop. Touching or wheeling stops it at once.
   let flight = 0
-  function glideTo(target) {
+  function glideTo(target, duration) {
     cancelAnimationFrame(flight)
     const from = scrollY
     const distance = target - from
     if (reducedQuery.matches || Math.abs(distance) < 4) { scrollTo({top: target, behavior: 'instant'}); return }
-    const length = Math.min(1500, 700 + Math.abs(distance) * .35)
+    const length = duration ?? Math.min(1500, 700 + Math.abs(distance) * .35)
     const start = performance.now()
     // Snapping would pull every step of a scripted glide back, so it is off until the glide ends.
     const snap = value => { document.documentElement.style.scrollSnapType = value }
@@ -1900,7 +1908,7 @@ function startFeedback() {
     }
     flight = requestAnimationFrame(tick)
   }
-  const glideToStep = step => glideTo(scrollY + step.getBoundingClientRect().top)
+  const glideToStep = (step, duration) => glideTo(scrollY + step.getBoundingClientRect().top, duration)
 
   // --- typing ---------------------------------------------------------------------------------------------------
   // The keyboard covers the lower half of the screen, and page snapping would not let the field be brought above it (or
@@ -1919,13 +1927,13 @@ function startFeedback() {
   form.addEventListener('focusout', event => {
     const step = event.target.closest('.fb-step')
     if (!isField(event.target) || !step) return
-    // Waited for, so a tap on 添加 lands before the page moves, and moving between two fields does not jump.
+    // Back at once, together with the closing keyboard. Only one turn is waited, so moving to another field does not jump.
     clearTimeout(settling)
     settling = setTimeout(() => {
       if (isField(document.activeElement)) return
       document.documentElement.style.scrollSnapType = ''
-      glideToStep(step)
-    }, 300)
+      glideToStep(step, 420)
+    })
   })
 
   // --- the report image -----------------------------------------------------------------------------------------
@@ -2171,7 +2179,8 @@ function startFeedback() {
     link.click()
   })
 
-  if (state.submitted) showReport()
+  // The report makes the page much taller once it is drawn, so a refresh puts the reader back in place after it.
+  if (state.submitted) showReport().then(() => report.querySelector('.fb-image').decode()).then(() => dispatchEvent(new Event('place-again'))).catch(() => {})
 }
 
 
